@@ -1,0 +1,67 @@
+# Lets contributors claim an issue with /take and release it with /drop, so nobody waits for a
+# maintainer to click "assign". Rules match CONTRIBUTING.md: one person per issue, at most two
+# open assigned issues each, and `level: hard` issues are assigned by a maintainer after a chat.
+name: Claim issues
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: claim-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  claim:
+    if: >-
+      !github.event.issue.pull_request &&
+      github.event.comment.user.type != 'Bot' &&
+      (startsWith(github.event.comment.body, '/take') || startsWith(github.event.comment.body, '/drop'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const MAX_OPEN = 2;
+            const issue = context.payload.issue;
+            const user = context.payload.comment.user.login;
+            const command = context.payload.comment.body.trim().split(/\s+/)[0].toLowerCase();
+            const assignees = (issue.assignees || []).map((a) => a.login);
+            const reply = (body) =>
+              github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body });
+
+            if (command === "/drop") {
+              if (!assignees.includes(user)) return reply(`@${user} you aren't assigned to this issue.`);
+              await github.rest.issues.removeAssignees({ ...context.repo, issue_number: issue.number, assignees: [user] });
+              return reply(`@${user} unassigned, thanks for letting us know. Anyone can \`/take\` it now.`);
+            }
+            if (command !== "/take") return;
+
+            if (issue.state !== "open") return reply(`@${user} this issue is closed.`);
+            if (assignees.includes(user)) return reply(`@${user} you're already assigned. Happy hacking!`);
+            if (assignees.length > 0)
+              return reply(`@${user} someone is already working on this one. Have a look at the other open issues.`);
+            const labels = (issue.labels || []).map((l) => (typeof l === "string" ? l : l.name));
+            if (labels.includes("level: hard"))
+              return reply(`@${user} \`level: hard\` issues are assigned by a maintainer. Describe your approach here first.`);
+
+            const { data: open } = await github.rest.search.issuesAndPullRequests({
+              q: `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open assignee:${user}`,
+            });
+            if (open.total_count >= MAX_OPEN)
+              return reply(`@${user} you already have ${open.total_count} open assigned issues (limit ${MAX_OPEN}). Finish or \`/drop\` one first.`);
+
+            await github.rest.issues.addAssignees({ ...context.repo, issue_number: issue.number, assignees: [user] });
+            const { data: updated } = await github.rest.issues.get({ ...context.repo, issue_number: issue.number });
+            if (!updated.assignees.some((a) => a.login === user))
+              return reply(`@${user} the bot couldn't assign you; a maintainer will do it shortly.`);
+            return reply([
+              `@${user} it's yours! Next steps:`,
+              `1. Fork the repository and create a branch, e.g. \`git checkout -b fix/issue-${issue.number}\`.`,
+              `2. Open a pull request from your fork with \`Closes #${issue.number}\` in the description.`,
+              "3. Post an update within 7 days or the issue goes back to the pool. Comment `/drop` if you can't continue.",
+            ].join("\n"));
