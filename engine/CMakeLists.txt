@@ -29,5 +29,14 @@ if(FROSTLINE_BUILD_TESTS)
   target_link_libraries(frostline-engine-tests PRIVATE frostline_core frostline_doctest)
   target_compile_definitions(frostline-engine-tests PRIVATE FROSTLINE_REPO_ROOT="${PROJECT_SOURCE_DIR}")
   frostline_configure_target(frostline-engine-tests)
+  # doctest's assertion macros expand to __COUNTER__ inside our test files, and Clang 22+
+  # reports that under -Wpedantic as a "C2y extension". It is supported by every compiler
+  # we build with, so silence that one warning for the tests only (older compilers lack
+  # the warning, hence the check; GCC accepts any -Wno-* flag, so test the positive form).
+  include(CheckCXXCompilerFlag)
+  check_cxx_compiler_flag(-Wc2y-extensions FROSTLINE_HAS_C2Y_EXTENSIONS_WARNING)
+  if(FROSTLINE_HAS_C2Y_EXTENSIONS_WARNING)
+    target_compile_options(frostline-engine-tests PRIVATE -Wno-c2y-extensions)
+  endif()
   add_test(NAME engine-unit-tests COMMAND frostline-engine-tests)
 endif()
