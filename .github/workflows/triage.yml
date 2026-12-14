@@ -18,14 +18,16 @@ permissions:
 jobs:
   label:
     if: github.event_name == 'pull_request_target'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
     steps:
       - uses: actions/labeler@v5
         with:
           sync-labels: true
 
   welcome:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
     steps:
       - uses: actions/first-interaction@v1
         with:

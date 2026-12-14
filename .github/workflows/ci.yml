@@ -12,18 +12,20 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded pull request runs are cancelled; every push to main gets a full result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   engine:
     name: Engine (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: linux-gcc, os: ubuntu-latest, cc: gcc, cxx: g++, werror: "ON" }
-          - { name: linux-clang, os: ubuntu-latest, cc: clang, cxx: clang++, werror: "ON" }
+          - { name: linux-gcc, os: ubuntu-26.04, cc: gcc, cxx: g++, werror: "ON" }
+          - { name: linux-clang, os: ubuntu-26.04, cc: clang, cxx: clang++, werror: "ON" }
           - { name: macos, os: macos-latest, cc: clang, cxx: clang++, werror: "ON" }
           - { name: windows-msvc, os: windows-latest, cc: cl, cxx: cl, werror: "OFF" }
     env:
@@ -40,7 +42,8 @@ jobs:
 
   sanitizers:
     name: Engine (ASan + UBSan)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Build with sanitizers
@@ -52,9 +55,15 @@ jobs:
 
   format:
     name: Formatting
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned clang-format
+        run: pip install clang-format==18.1.8
       - name: C++ (clang-format)
         run: |
           clang-format --version
@@ -70,7 +79,8 @@ jobs:
 
   python:
     name: Server, bots and maps
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -101,7 +111,8 @@ jobs:
 
   docker:
     name: Docker image
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
     if: github.event_name == 'push'
     steps:
       - uses: actions/checkout@v4

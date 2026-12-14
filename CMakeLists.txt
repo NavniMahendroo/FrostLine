@@ -109,5 +109,7 @@ if(FROSTLINE_BUILD_TESTS)
   set_tests_properties(
     engine-real-processes
     PROPERTIES PASS_REGULAR_EXPRESSION "\"faults\":\\[\\],.*\"turns\":60" FAIL_REGULAR_EXPRESSION "\"ok\":false"
+    # A hung pipe should fail fast instead of eating the CI job's whole time budget.
+    TIMEOUT 120
   )
 endif()
