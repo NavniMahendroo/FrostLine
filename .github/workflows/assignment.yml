@@ -1,0 +1,72 @@
+# Fails a pull request whose author isn't assigned to the issue it closes, so work is claimed
+# with /take first and two people don't build the same thing. Maintainers and bots are exempt.
+#
+# pull_request_target lets this comment on pull requests from forks. It is safe because the
+# job never checks out or runs the pull request's code; it only reads its title and body.
+name: Issue assignment
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  issues: read
+  pull-requests: write
+
+jobs:
+  assigned:
+    name: Assigned to the linked issue
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+            if (pr.user.type === "Bot" || ["OWNER", "MEMBER", "COLLABORATOR"].includes(pr.author_association)) {
+              core.info(`${author} is a maintainer or bot; no assignment needed.`);
+              return;
+            }
+            const pattern = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|part of)\s+#(\d+)/gi;
+            const numbers = [...new Set([...(pr.body || "").matchAll(pattern)].map((m) => Number(m[1])))];
+            if (numbers.length === 0) {
+              core.info("No linked issue; the 'Linked issue or bot/map PR' check decides if that's allowed.");
+              return;
+            }
+            const problems = [];
+            for (const number of numbers) {
+              let issue;
+              try {
+                ({ data: issue } = await github.rest.issues.get({ ...context.repo, issue_number: number }));
+              } catch {
+                problems.push(`#${number} doesn't exist in this repository.`);
+                continue;
+              }
+              if (issue.pull_request) {
+                problems.push(`#${number} is a pull request, not an issue.`);
+                continue;
+              }
+              const assignees = (issue.assignees || []).map((a) => a.login.toLowerCase());
+              if (!assignees.includes(author.toLowerCase())) problems.push(`#${number} is not assigned to you.`);
+            }
+            if (problems.length === 0) {
+              core.info(`${author} is assigned to every linked issue.`);
+              return;
+            }
+            const marker = "<!-- frostline-assignment-check -->";
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...context.repo, issue_number: pr.number, per_page: 100,
+            });
+            if (!comments.some((c) => (c.body || "").includes(marker))) {
+              const body = [
+                marker,
+                `Thanks for the pull request, @${author}! It can't be merged yet:`,
+                "",
+                ...problems.map((p) => `- ${p}`),
+                "",
+                "Comment `/take` on the issue to claim it. Once you're assigned, edit this PR's description or push a commit and this check runs again. See \"Claiming an issue\" in CONTRIBUTING.md.",
+              ].join("\n");
+              await github.rest.issues.createComment({ ...context.repo, issue_number: pr.number, body });
+            }
+            core.setFailed(problems.join(" "));
