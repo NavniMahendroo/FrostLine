@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "frostline-arena"
-version = "0.1.0"
+version = "0.1.1"
 description = "Tournament server, CLI and API for the Frostline Arena bot battle game"
 readme = "README.md"
 license = { text = "MIT" }

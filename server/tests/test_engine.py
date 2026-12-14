@@ -73,4 +73,4 @@ def test_broken_map_reports_errors(settings: Settings, tmp_path: Path) -> None:
 
 
 def test_engine_version_is_reported(settings: Settings) -> None:
-    assert engine.engine_version(settings) == "0.1.0"
+    assert engine.engine_version(settings) == "0.1.1"

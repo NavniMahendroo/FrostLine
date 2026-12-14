@@ -5,14 +5,23 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-14
+
 ### Fixed
 
 - Windows: bots no longer forfeit at turn 0 with "bot stopped reading its input". The engine now recognises
   Winsock's WSAEWOULDBLOCK as "no data yet" (seen with MinGW builds).
+- Engine tests compile warning-free on Clang 22 (doctest's `__COUNTER__` no longer trips `-Wpedantic -Werror`).
 
 ### Added
 
 - `engine-real-processes` CTest: two C++ bots play a real match on every OS in CI.
+- `/take` and `/drop` issue commands, and an "Assigned to the linked issue" pull request check.
+
+### Changed
+
+- CI runs on pinned `ubuntu-26.04`, has job and test timeouts, only cancels superseded pull request runs, and uses clang-format 18.1.8 from PyPI.
+- Contributing guide describes the fork-based workflow.
 
 ## [0.1.0] - 2026-12-13
 

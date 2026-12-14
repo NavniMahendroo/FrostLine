@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(
   frostline_arena
-  VERSION 0.1.0
+  VERSION 0.1.1
   DESCRIPTION "Bot battle arena: a deterministic C++ engine for territory-capture matches"
   LANGUAGES C CXX
 )
