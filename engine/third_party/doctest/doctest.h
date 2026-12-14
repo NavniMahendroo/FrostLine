@@ -496,7 +496,13 @@ DOCTEST_GCC_SUPPRESS_WARNING_POP
 // https://github.com/doctest/doctest/issues/126
 // https://github.com/doctest/doctest/issues/356
 #if DOCTEST_CLANG
+// Frostline patch: libstdc++ 15 warns that <ciso646> is not a C++20 header, and Clang
+// reports that #warning even from system headers. <version> defines the same macros.
+#if __has_include(<version>)
+#include <version>
+#else
 #include <ciso646>
+#endif
 #endif // clang
 
 #ifdef _LIBCPP_VERSION

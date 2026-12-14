@@ -5,6 +5,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Clang builds against libstdc++ 15 (Ubuntu 26.04 CI): doctest no longer includes `<ciso646>`, whose
+  deprecation `#warning` failed `-Werror` builds.
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed

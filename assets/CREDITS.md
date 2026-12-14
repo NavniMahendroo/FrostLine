@@ -24,5 +24,5 @@ Contributed avatars in `assets/avatars/community/` are listed below with their a
 | Library | Use | Licence |
 | --- | --- | --- |
 | [nlohmann/json](https://github.com/nlohmann/json) 3.12.0 | JSON in the engine (vendored) | MIT |
-| [doctest](https://github.com/doctest/doctest) 2.4.12 | Engine unit tests (vendored) | MIT |
+| [doctest](https://github.com/doctest/doctest) 2.4.12 | Engine unit tests (vendored, one-line patch for libstdc++ 15 in doctest.h) | MIT |
 | [reproc](https://github.com/DaanDeMeyer/reproc) 14.2.7 | Child processes (fetched by CMake) | MIT |
