@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hitakshijoshi20072911/FrostLine/protocol/init.schema.json",
+  "title": "init",
+  "description": "Sent once to each bot before the first turn. Reply with a ready message.",
+  "type": "object",
+  "required": [
+    "type",
+    "protocol",
+    "you",
+    "seed",
+    "width",
+    "height",
+    "rows",
+    "bases",
+    "players",
+    "max_turns",
+    "turn_ms",
+    "spawn_cost",
+    "max_units",
+    "base_income",
+    "crystal_income"
+  ],
+  "properties": {
+    "type": {
+      "const": "init"
+    },
+    "protocol": {
+      "const": 1
+    },
+    "you": {
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 64
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 64
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[.#T*AB]+$",
+        "minLength": 8,
+        "maxLength": 64
+      },
+      "minItems": 8,
+      "maxItems": 64,
+      "description": "The map: '.' snow, '#' rock, 'T' pine, '*' crystal, 'A'/'B' bases"
+    },
+    "bases": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "integer",
+            "minimum": 0
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[x, y] of player 0's and player 1's base"
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "max_turns": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "turn_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "spawn_cost": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_units": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "base_income": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "crystal_income": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

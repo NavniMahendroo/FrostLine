@@ -1,0 +1,13 @@
+services:
+  arena:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - arena-data:/data
+    environment:
+      FROSTLINE_TURN_MS: "300"
+      FROSTLINE_ALLOW_UPLOADS: "true"
+
+volumes:
+  arena-data:

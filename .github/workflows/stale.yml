@@ -1,0 +1,27 @@
+# Nudges assigned issues that went quiet, so stuck work gets unblocked or handed to someone else.
+name: Stale
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          include-only-assigned: true
+          days-before-issue-stale: 5
+          days-before-issue-close: -1
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: "needs-update"
+          stale-issue-message: >
+            No activity for 5 days. Please post an update in the next 2 days, or the issue will be unassigned so
+            someone else can pick it up. (You can always ask for it back.)

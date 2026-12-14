@@ -1,0 +1,11 @@
+# Lint and format rules for all Python in the repo: server, bots and scripts.
+line-length = 110
+target-version = "py311"
+extend-exclude = ["build", "data"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF012"]
+
+[lint.isort]
+known-first-party = ["arena", "frostline_bot", "tests"]

@@ -1,0 +1,116 @@
+# Every pull request must pass this workflow before it can merge.
+# Contributed bots run code in CI, so jobs use the default read-only token and no secrets.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: Engine (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-gcc, os: ubuntu-latest, cc: gcc, cxx: g++, werror: "ON" }
+          - { name: linux-clang, os: ubuntu-latest, cc: clang, cxx: clang++, werror: "ON" }
+          - { name: macos, os: macos-latest, cc: clang, cxx: clang++, werror: "ON" }
+          - { name: windows-msvc, os: windows-latest, cc: cl, cxx: cl, werror: "OFF" }
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DFROSTLINE_WARNINGS_AS_ERRORS=${{ matrix.werror }}
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+  sanitizers:
+    name: Engine (ASan + UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with sanitizers
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DFROSTLINE_SANITIZE=ON
+          cmake --build build --parallel
+      - name: Unit tests
+        run: ctest --test-dir build --output-on-failure
+
+  format:
+    name: Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: C++ (clang-format)
+        run: |
+          clang-format --version
+          find engine/src engine/include engine/tests bots -name '*.cpp' -o -name '*.hpp' \
+            | xargs clang-format --dry-run --Werror
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Web (Prettier)
+        run: npx --yes prettier@3 --check "web/**/*.{js,css,html}"
+      - name: Web (syntax)
+        run: for f in $(find web/js -name '*.js'); do node --check "$f"; done
+
+  python:
+    name: Server, bots and maps
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: server/pyproject.toml
+      - name: Install
+        run: pip install -e "server[dev]"
+      - name: Lint (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Types (mypy)
+        working-directory: server
+        run: mypy
+      - name: Build engine
+        run: arena build --skip-tests
+      - name: Tests (pytest)
+        working-directory: server
+        run: pytest
+      - name: Map validation and bot gauntlet
+        run: arena check
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t frostline-arena:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name arena -p 8000:8000 frostline-arena:ci
+          for i in $(seq 1 30); do curl -fs localhost:8000/api/health && break; sleep 1; done
+          curl -fs -X POST localhost:8000/api/matches -H 'content-type: application/json' \
+            -d '{"bot_a":"pebble","bot_b":"ironclad","map":"first-snow","seed":1}' | head -c 300
+          docker logs arena | tail -20

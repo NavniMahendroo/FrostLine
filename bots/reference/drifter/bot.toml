@@ -1,0 +1,7 @@
+name = "drifter"
+display_name = "Drifter"
+author = "frostline-team"
+language = "python"
+entry = "bot.py"
+avatar = "builtin/penguin"
+description = "Wanders at random. The baseline: if your bot can't beat Drifter, start there."

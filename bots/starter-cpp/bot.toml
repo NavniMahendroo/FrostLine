@@ -1,0 +1,7 @@
+name = "ironclad"
+display_name = "Ironclad"
+author = "frostline-team"
+language = "cpp"
+binary = "ironclad"  # target name in CMakeLists.txt; built into build/bin
+avatar = "builtin/yak"
+description = "The C++ starter bot. Same idea as Pebble, but steadier under load and keener on crystals."

@@ -1,0 +1,7 @@
+name = "pebble"
+display_name = "Pebble"
+author = "frostline-team"
+language = "python"
+entry = "bot.py"
+avatar = "builtin/snow-hare"
+description = "The starter bot. Fans out to the nearest unclaimed tile and grabs crystals on the way."

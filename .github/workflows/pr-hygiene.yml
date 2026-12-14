@@ -1,0 +1,41 @@
+# Cheap checks on the pull request itself (not its code).
+name: PR hygiene
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Conventional title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the title
+        env:
+          # Passed through env, never interpolated into the script, so a title can't inject commands.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|test|refactor|perf|ci|build|chore|style|bot|map|asset)(\([a-z0-9-]+\))?!?: .{3,}'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::PR title must look like 'feat(web): add a score chart' or 'bot: add frostbite'."
+            echo "Allowed types: feat fix docs test refactor perf ci build chore style bot map asset"
+            exit 1
+          fi
+
+  description:
+    name: Linked issue or bot/map PR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the description
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [[ "$TITLE" =~ ^(bot|map|asset|docs) ]]; then exit 0; fi
+          if [[ ! "$BODY" =~ (Closes|Fixes|Resolves|Part\ of)\ \#[0-9]+ ]]; then
+            echo "::error::Link the issue this PR addresses, e.g. 'Closes #12'. Bot, map, asset and docs PRs are exempt."
+            exit 1
+          fi

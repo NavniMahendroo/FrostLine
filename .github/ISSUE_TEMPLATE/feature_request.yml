@@ -1,0 +1,29 @@
+name: Feature idea
+description: Suggest something new for the engine, server, viewer or tooling.
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Who benefits (players, bot authors, maintainers), and how?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change? Mention the files you think are involved if you know.
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: How big do you think it is?
+      options: [Easy, Medium, Hard, Not sure]
+  - type: checkboxes
+    id: volunteer
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to work on this myself.

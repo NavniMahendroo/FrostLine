@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hitakshijoshi20072911/FrostLine/protocol/reply.schema.json",
+  "title": "reply",
+  "description": "A bot's answer to a turn, within turn_ms. Every field is optional; {} means do nothing.",
+  "type": "object",
+  "properties": {
+    "turn": {
+      "type": "integer",
+      "description": "Echo of the turn number. Recommended: lets the referee drop late answers."
+    },
+    "orders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "unit",
+          "move"
+        ],
+        "properties": {
+          "unit": {
+            "type": "integer"
+          },
+          "move": {
+            "enum": [
+              "N",
+              "E",
+              "S",
+              "W",
+              "STAY"
+            ]
+          }
+        }
+      }
+    },
+    "spawn": {
+      "type": "boolean",
+      "description": "Spend spawn_cost energy for a new unit on your base"
+    }
+  }
+}

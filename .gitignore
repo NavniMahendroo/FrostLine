@@ -1,0 +1,32 @@
+# Build output
+build/
+build-*/
+compile_commands.json
+
+# Runtime data: database, replays, bot logs
+data/
+
+# Avatars made in the studio on your machine (contributed avatars go in assets/avatars/community/)
+assets/avatars/uploads/*
+!assets/avatars/uploads/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local agent and editor notes
+CLAUDE.local.md
+.windsurf/

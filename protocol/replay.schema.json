@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hitakshijoshi20072911/FrostLine/protocol/replay.schema.json",
+  "title": "replay",
+  "description": "Everything the viewer needs to show a match. Frame i is the state after i turns.",
+  "type": "object",
+  "required": [
+    "format",
+    "engine",
+    "protocol",
+    "seed",
+    "config",
+    "map",
+    "players",
+    "frames",
+    "result"
+  ],
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "engine": {
+      "type": "string"
+    },
+    "protocol": {
+      "const": 1
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "config": {
+      "type": "object",
+      "required": [
+        "max_turns",
+        "start_energy",
+        "spawn_cost",
+        "base_income",
+        "crystal_income",
+        "max_units",
+        "turn_ms"
+      ]
+    },
+    "map": {
+      "type": "object",
+      "required": [
+        "name",
+        "width",
+        "height",
+        "rows"
+      ]
+    },
+    "players": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "meta"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "turn",
+          "energy",
+          "scores",
+          "units",
+          "claims",
+          "events"
+        ],
+        "properties": {
+          "turn": {
+            "type": "integer"
+          },
+          "energy": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "scores": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "integer"
+              },
+              "description": "[id, owner, x, y]"
+            }
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "integer"
+              },
+              "description": "[x, y, new owner]"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "x",
+                "y"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "spawn",
+                    "clash",
+                    "base_defense"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "winner",
+        "reason",
+        "scores",
+        "turns",
+        "ignored_orders",
+        "faults"
+      ],
+      "properties": {
+        "winner": {
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "reason": {
+          "enum": [
+            "score",
+            "draw",
+            "forfeit"
+          ]
+        },
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "turns": {
+          "type": "integer"
+        },
+        "ignored_orders": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "faults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "player",
+              "turn",
+              "kind",
+              "detail"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "init",
+                  "timeout",
+                  "malformed",
+                  "crash"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

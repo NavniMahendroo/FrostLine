@@ -1,0 +1,28 @@
+name: New bot (optional)
+description: Tell others about a bot you're building, or ask for help with one. You can also open a PR directly.
+labels: ["area: bots"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Bot name
+      placeholder: frostbite
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [Python, C++, JavaScript, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: strategy
+    attributes:
+      label: Strategy in a few sentences
+    validations:
+      required: true
+  - type: textarea
+    id: help
+    attributes:
+      label: Anything you need help with?

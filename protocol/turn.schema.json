@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hitakshijoshi20072911/FrostLine/protocol/turn.schema.json",
+  "title": "turn",
+  "description": "Sent every turn. The whole state is included, so bots need no memory.",
+  "type": "object",
+  "required": [
+    "type",
+    "turn",
+    "you",
+    "energy",
+    "scores",
+    "units",
+    "owners"
+  ],
+  "properties": {
+    "type": {
+      "const": "turn"
+    },
+    "turn": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "you": {
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "energy": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "owner",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "owner": {
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "x": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "y": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[.01]+$"
+      },
+      "description": "One string per row: '.' unowned, '0' or '1' owner"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hitakshijoshi20072911/FrostLine/protocol/ready.schema.json",
+  "title": "ready",
+  "description": "A bot's answer to init, within init_ms (3 s by default).",
+  "type": "object",
+  "required": [
+    "type"
+  ],
+  "properties": {
+    "type": {
+      "const": "ready"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40
+    }
+  }
+}

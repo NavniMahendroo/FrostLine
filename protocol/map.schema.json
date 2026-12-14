@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hitakshijoshi20072911/FrostLine/protocol/map.schema.json",
+  "title": "map",
+  "description": "A map file in maps/. The engine also checks symmetry and reachability.",
+  "type": "object",
+  "required": [
+    "name",
+    "rows"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "author": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[.#T*AB]+$",
+        "minLength": 8,
+        "maxLength": 64
+      },
+      "minItems": 8,
+      "maxItems": 64
+    }
+  }
+}

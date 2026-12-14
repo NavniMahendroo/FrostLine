@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hitakshijoshi20072911/FrostLine/protocol/end.schema.json",
+  "title": "end",
+  "description": "Sent when the match is over. The bot should exit.",
+  "type": "object",
+  "required": [
+    "type",
+    "winner",
+    "reason",
+    "scores"
+  ],
+  "properties": {
+    "type": {
+      "const": "end"
+    },
+    "winner": {
+      "enum": [
+        0,
+        1,
+        null
+      ]
+    },
+    "reason": {
+      "enum": [
+        "score",
+        "draw",
+        "forfeit"
+      ]
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  }
+}

@@ -1,0 +1,7 @@
+name = "magpie"
+display_name = "Magpie"
+author = "frostline-team"
+language = "python"
+entry = "bot.py"
+avatar = "builtin/snow-owl"
+description = "Collects crystals and leaves a guard on each one. Rich, but slow to spread."

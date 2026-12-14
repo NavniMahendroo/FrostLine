@@ -1,0 +1,28 @@
+# Path-based labels applied by .github/workflows/triage.yml (actions/labeler v5 format).
+"area: engine":
+  - changed-files:
+      - any-glob-to-any-file: ["engine/**", "CMakeLists.txt"]
+"area: server":
+  - changed-files:
+      - any-glob-to-any-file: ["server/**"]
+"area: web":
+  - changed-files:
+      - any-glob-to-any-file: ["web/**"]
+"area: bots":
+  - changed-files:
+      - any-glob-to-any-file: ["bots/**"]
+"area: maps":
+  - changed-files:
+      - any-glob-to-any-file: ["maps/**"]
+"area: assets":
+  - changed-files:
+      - any-glob-to-any-file: ["assets/**", "scripts/generate_assets.py"]
+"area: protocol":
+  - changed-files:
+      - any-glob-to-any-file: ["protocol/**"]
+"area: docs":
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md"]
+"area: ci":
+  - changed-files:
+      - any-glob-to-any-file: [".github/**", "Dockerfile", "docker-compose.yml"]

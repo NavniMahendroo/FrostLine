@@ -1,0 +1,7 @@
+name = "raider"
+display_name = "Raider"
+author = "frostline-team"
+language = "python"
+entry = "bot.py"
+avatar = "builtin/frost-fox"
+description = "Hunts lone enemies and steals enemy crystals. Thrives when the opponent spreads thin."
