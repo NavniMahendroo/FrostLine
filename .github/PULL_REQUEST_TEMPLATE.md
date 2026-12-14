@@ -3,6 +3,7 @@
 <!-- One or two sentences. What changes for players or contributors? -->
 
 Closes #
+<!-- You must be assigned to this issue (comment /take on it) or the assignment check fails. -->
 
 ## How I tested it
 

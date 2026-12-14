@@ -34,7 +34,7 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           issue-message: |
             Thanks for opening your first issue here! A maintainer will reply within 72 hours.
-            If you'd like to work on it yourself, say so and we'll assign it to you.
+            If you'd like to work on it yourself, comment `/take`.
           pr-message: |
             Thanks for your first pull request! While you wait for review (within 72 hours):
             - make sure CI is green, and ask here if a check fails and you can't tell why;

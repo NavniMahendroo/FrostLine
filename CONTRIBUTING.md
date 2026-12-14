@@ -26,7 +26,8 @@ Program labels (for example a winter-of-code season label) are added by maintain
 
 **Claiming an issue**
 
-- Comment `/take` (or "I'd like to work on this") and wait to be assigned before you start.
+- Comment `/take` on the issue. A bot assigns it to you if it's free and you have fewer than two open assigned issues. `level: hard` issues are assigned by a maintainer after you describe your approach.
+- Comment `/drop` if you can't continue. A pull request only passes CI if you are assigned to the issue it closes.
 - At most **two open assigned issues** per person. Finish or release one before taking another.
 - No activity for **7 days** and the issue goes back to the pool. We ping on day 5.
 - During programs, at most **two Easy issues** per person count, so everyone gets a turn at the easy ones.
@@ -34,7 +35,8 @@ Program labels (for example a winter-of-code season label) are added by maintain
 
 ## Make the change
 
-- Branch from `main`: `git checkout -b fix/scrubber-keyboard`.
+- Fork the repository, clone your fork, and branch from `main`: `git checkout -b fix/scrubber-keyboard`. Nobody pushes to this repository's `main` directly; every change arrives as a pull request from a fork.
+- Install the pinned formatter with the dev tools: `pip install -e "server[dev]"` (includes clang-format 18.1.8).
 - Keep pull requests small and about one thing. Two small PRs review faster than one big one.
 - Follow the style of the file you're editing. Formatters settle the rest:
 
