@@ -93,7 +93,7 @@ from [bots/starter-python/bot.py](bots/starter-python/bot.py) or [bots/starter-c
 Contributions of every size are welcome: a bot, a map, an avatar, a bug fix, an engine feature.
 
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled `good first issue`.
-2. Browse [ISSUES.md](ISSUES.md) for the full roadmap, or propose your own idea there.
+2. Browse the [open issues](https://github.com/hitakshijoshi20072911/FrostLine/issues) for the roadmap, or suggest an idea with the Feature idea form.
 3. Using AI tools? Read [AI_POLICY.md](AI_POLICY.md) first.
 
 Be kind: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Found a security problem? See [SECURITY.md](SECURITY.md).

@@ -66,7 +66,7 @@ def parse(text: str) -> list[Issue]:
             current.areas = [a.strip() for a in meta[2].split(",")]
         current.body += line + "\n"
     for issue in issues:
-        issue.body = issue.body.strip() + f"\n\n---\nCatalogue entry {issue.code} in ISSUES.md."
+        issue.body = issue.body.strip() + f"\n\n---\nCatalogue id: {issue.code}"
     return issues
 
 
@@ -88,9 +88,10 @@ def main() -> int:
     parser.add_argument("--level", choices=("easy", "medium", "hard"))
     parser.add_argument("--label", action="append", default=[], help="extra label, e.g. a program label")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--file", default=str(ROOT / "ISSUES.md"), help="path to the issue catalogue")
     args = parser.parse_args()
 
-    issues = parse((ROOT / "ISSUES.md").read_text(encoding="utf-8"))
+    issues = parse(Path(args.file).read_text(encoding="utf-8"))
     if args.only:
         wanted = {code.strip().upper() for code in args.only.split(",")}
         issues = [i for i in issues if i.code in wanted]
