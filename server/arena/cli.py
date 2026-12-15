@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import json
 import re
 import shutil
 import subprocess
@@ -136,8 +137,49 @@ def cmd_build(settings: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_list(settings: Settings, _: argparse.Namespace) -> int:
+def cmd_list(settings: Settings, args: argparse.Namespace) -> int:
     bots, problems = discover_bots(settings)
+    maps = discover_maps(settings)
+    avatars = discover_avatars(settings)
+    if args.json:
+        payload = {
+            "bots": [
+                {
+                    "name": bot.name,
+                    "display_name": bot.display_name,
+                    "author": bot.author,
+                    "category": bot.category,
+                    "language": bot.language,
+                    "description": bot.description,
+                    "avatar": bot.avatar,
+                    "available": bot.available,
+                    "unavailable_reason": bot.unavailable_reason,
+                }
+                for bot in sorted(bots.values(), key=lambda b: (b.category, b.name))
+            ],
+            "maps": [
+                {
+                    "slug": m.slug,
+                    "name": m.name,
+                    "author": m.author,
+                    "description": m.description,
+                    "width": m.width,
+                    "height": m.height,
+                }
+                for m in maps.values()
+            ],
+            "avatars": [
+                {
+                    "id": avatar.id,
+                    "name": avatar.name,
+                    "kind": avatar.kind,
+                }
+                for avatar in avatars.values()
+            ],
+            "problems": problems,
+        }
+        print(json.dumps(payload, indent=2))
+        return 0
     print("Bots")
     for bot in sorted(bots.values(), key=lambda b: (b.category, b.name)):
         note = "" if bot.available else f"  ({bot.unavailable_reason})"
@@ -145,10 +187,10 @@ def cmd_list(settings: Settings, _: argparse.Namespace) -> int:
     for problem in problems:
         _fail(problem)
     print("\nMaps")
-    for m in discover_maps(settings).values():
+    for m in maps.values():
         print(f"  {m.slug:<14} {m.width}x{m.height:<4} {m.description}")
     print("\nAvatars")
-    print("  " + ", ".join(discover_avatars(settings)))
+    print("  " + ", ".join(avatars))
     return 0
 
 
@@ -367,7 +409,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--skip-tests", action="store_true", help="do not run ctest after building")
     p.add_argument("--generator", help='CMake generator, e.g. "MinGW Makefiles" or "Ninja"')
 
-    add("list", cmd_list, "list bots, maps and avatars")
+    p = add("list", cmd_list, "list bots, maps and avatars")
+    p.add_argument("--json", action="store_true", help="output as JSON")
 
     p = add("play", cmd_play, "play one match and save its replay")
     p.add_argument("bot_a")

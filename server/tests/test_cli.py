@@ -1,3 +1,4 @@
+import json
 import shutil
 
 import pytest
@@ -19,6 +20,30 @@ def test_list(
     assert run(settings, monkeypatch, "list") == 0
     out = capsys.readouterr().out
     assert "pebble" in out and "first-snow" in out
+
+
+def test_list_json(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run(settings, monkeypatch, "list", "--json") == 0
+    data = json.loads(capsys.readouterr().out)
+    assert any(bot["name"] == "pebble" and bot["available"] is True for bot in data["bots"])
+    assert any(m["slug"] == "first-snow" and m["width"] > 0 and m["height"] > 0 for m in data["maps"])
+    assert any(avatar["id"] == "builtin/penguin" for avatar in data["avatars"])
+    assert data["problems"] == []
+
+
+def test_list_json_reports_problems_without_breaking_json(
+    fake_repo: Settings, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    broken = fake_repo.bots_dir / "community" / "broken"
+    broken.mkdir(parents=True)
+    (broken / "bot.toml").write_text("name = 'broken'\n", encoding="utf-8")
+
+    assert run(fake_repo, monkeypatch, "list", "--json") == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["bots"] == []
+    assert len(data["problems"]) == 1
 
 
 @pytest.mark.parametrize(("lang", "source"), [("python", "bot.py"), ("cpp", "bot.cpp")])
